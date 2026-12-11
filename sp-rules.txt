@@ -1,0 +1,94 @@
+**Entries read a file and write a file. Standard input and output are not used.** For each test, an entry reads one case from /input/<id>.in and writes its answers to /output/<id>.out. The listing's description says a case arrives on standard input; in grading, standard input is closed and standard output is not read, so a program that only prints its answers writes none.
+
+**A hidden test is at most 25,000 nodes, 60,000 edges and 50,000 queries, with a reach of at most 160,000.** The brief sets no sizes. The reach of a test: for each different source s among its queries, the nodes reachable from s and the edges leaving those nodes, added up over the test's sources. On make.fun's graders the reference program (Python 3.13) took 0.46 to 0.71 seconds on tests twice this size, while each test's cap must stay more than three times the reference's slower run on it, and every test's cap together must fit the time the final has to grade every entry. So the sizes are what the reference can do with that margin. Weights are integers from 0 to 10^12 (the brief says only "at or above zero").
+
+**Each test has a time cap; the brief sets none.** The caps are 1.65 seconds on eight hidden tests, 1.2 seconds on the test that holds the edge graphs and 0.6 seconds on the test with no edges, in wall time for the whole run, Python's start included. A run past its cap fails that test.
+
+**Answers are exact integers, and some pass 2^53.** A path's total weight can reach about 10^16 on the hidden tests, past what a 64-bit float holds exactly; the answer is the exact integer.
+
+**The answers are compared line by line.** Each line must be the expected integer. A CR before an LF, spaces or tabs at the end of a line, and empty lines after the last answer are ignored. So are a leading byte-order mark and trailing vertical tabs and form feeds, and a lone CR counts as a line break. Nothing else is: a leading space, a missing or extra line, a plus sign or a decimal point fails.
+
+## How entries are scored: Fastest
+
+make.fun wrote hidden tests from the brief and sealed them for this bounty alone. Each entry runs once per test case: it reads the case from /input/<id>.in and writes its answer to /output/<id>.out within the case's time cap. The dev phase runs the public examples; the final phase runs the hidden tests.
+
+An entry must pass every hidden test written from this brief; among those that do, the least CPU time over repeated timed runs, net of the null-entry control (a do-nothing entry timed beside them), wins, in one language, and a later entry passes an earlier entry only if faster at 95% confidence.
+
+Every entry is in one language with a repo of at most 1 MiB, to bound lookup tables.
+
+Each entrant's latest entry counts, or the one it picked before the deadline.
+
+## The task
+
+For each query (s, t) of one case, write the least total weight of a directed path from s to t, or -1 if t cannot be reached from s.
+
+- Your program is main.py at the root of your repository, run by Python 3.13 with the standard library only and no network. Nothing is installed first. Python 3.13 is the one language of this bounty. It runs once per test: it reads that test's case from /input/<id>.in (the only file in /input) and writes its answers to /output/<id>.out.
+- The input is the brief's. The first line holds N, M and Q. Then M lines "u v w", a directed edge from u to v of weight w; then Q lines "s t", a query. Nodes are numbered 0 to N-1. Numbers are decimal with no sign or leading zero, separated by one space. Every line ends with LF, the last one included, and there are no blank lines and no other spaces.
+- Bounds: 1 ≤ N ≤ 25,000; 0 ≤ M ≤ 60,000; 1 ≤ Q ≤ 50,000; 0 ≤ u, v, s, t ≤ N-1; 0 ≤ w ≤ 10^12; a reach of at most 160,000 (above).
+- An edge may go from a node to itself, and two or more edges may join the same u to the same v, with any weights; a path may use any of them. Weights of 0 are allowed, cycles of weight 0 included. A query may repeat, and s may equal t: its answer is 0.
+- The answer is Q lines, one per query in the input's order, each the least total weight as a decimal integer, or -1. An LF after the last line is optional.
+- A qualifying entry passes every hidden test.
+- At most 5 submissions per entrant per UTC day.
+
+## What make.fun adds to the brief
+
+The brief sets the task, the input and output and the scoring. make.fun sets the rest for every code bounty or so this one can be graded:
+
+- Each test has a time cap: 1.65 seconds of wall time on eight hidden tests, 1.2 and 0.6 seconds on the other two, Python's start included. An entry that runs past a test's cap fails that test.
+- A repository holds at most 1 MiB.
+- Each run has 1 CPU, 1024 MB of memory, at most 64 processes and no network. A program that goes past the memory fails that test.
+- Each entry is run twice, and both runs must write the same answers.
+- The rules also state that entries read and write files (the brief names no channel; the listing says standard input), and add these: the sizes and the reach above, weights of at most 10^12, and that the answers are compared line by line.
+
+## The hidden tests
+
+The make.fun team wrote the hidden tests from this brief. The final phase runs 10 hidden tests, one graph each:
+
+- 24 hand-made edge graphs with their ids shuffled, among 220 small random graphs (2 to 60 nodes) with self-loops, parallel edges and edges of weight 0: 6,949 nodes, 12,138 edges, 1,545 queries from 458 different sources; 715 answers are -1 (cap 1.2 seconds). The edge graphs include: a single node; s = t with a self-loop; an edge that goes one way only; parallel edges with the lightest first, in the middle and last; an edge of weight 0 and a cycle of weight 0; a longer path lighter than a shorter one; a path that taking the lightest edge first misses; a node first reached by a heavier edge than its best; answers of 10^9 + 1, 2^31 and 2 × 10^13; a source with no edge out; one target asked from three sources; and a chain against the order of its ids.
+- no edges at all (M = 0): 1,000 nodes and 603 queries, 190 of them s = t (cap 0.6 seconds).
+- a random sparse graph, 15,000 nodes and 30,000 edges, weights 0 to 10^9, 15,000 queries from 2 sources.
+- a long chain of 20,000 nodes with weights 10^11 to 10^12, with dearer shortcuts and edges back, 10,001 queries from 3 sources at its start; 1,764 answers pass 2^53, the largest about 1.09 × 10^16.
+- a wide fan-out: a hub with 15,000 edges out, leaves into sinks, a second hub and a fan-in; 21,003 nodes, 52,120 edges, 10,001 queries from 2 sources.
+- repeated query pairs: 50,000 queries over only 25 different pairs (6 sources) on a random graph of 7,500 nodes and 17,500 edges.
+- many ties: weights 0, 1 and 2 on a random graph and a grid (and 8 shortcuts of up to 64), 12,345 nodes and 35,249 edges, 11,815 of them of weight 0, 10,000 queries from 3 sources.
+- a road grid of about 12,000 crossings with one-way streets, weights 1 to 1,000 and 20 long highways (up to 27,692), 40,434 edges, 10,000 queries from 3 sources including two corners (reach 157,125).
+- many sources: 150 small random graphs of 40 to 200 nodes, 17,973 nodes and 33,918 edges in all, 1,054 queries from 291 different sources.
+- a mixed graph: a random part with weights up to 10^12, a chain and a fan-out joined by one-way bridges, 13,003 nodes and 27,162 edges, 10,000 queries from 3 sources.
+
+The hidden tests are named f01 to f10; this list does not give their order. On make.fun's graders the reference program's slower run took 0.28 to 0.40 seconds of wall time on the eight heavier hidden tests, 0.14 seconds on the test of small graphs and 0.08 on the test with no edges, Python's start included, and 0.38 seconds on the practice test; a program that does nothing took 0.04 to 0.15 seconds. So each hidden test's cap is more than four times the reference's slower run on it. On make.fun's graders this reference ran about five to eight times slower than on a fast laptop run directly (an Apple M4 ran it in 0.05 to 0.08 seconds on the practice test, Python's start included). A search that does more work than the reference (a search per query with no reuse, a fresh list of N entries for each of many sources, or one that searches past the last target asked) is slower in proportion, so time an entry on the practice test before the final.
+
+A seeded generator wrote the tests and found each answer with Dijkstra's algorithm (a binary heap, exact integers) from every source. A second program, written separately from the brief, read every test and checked its format and every bound above. It found each answer another way (Dijkstra with an indexed 4-ary heap and decrease-key) and then proved its distances: no edge out of a reached node gives a shorter way to its end, every reached node is reached again along edges that are exactly tight, and the reached nodes are exactly those a plain search over the edges reaches, so -1 means unreachable. Both agree on every query. The reference program, a Python 3.13 Dijkstra (heapq) once per different source that stops once that source's targets are settled, agrees with both, and so do a search over every source's whole reach with fresh lists, and one over dictionaries and sets with answers cached by pair. Programs written to be wrong each failed at least one hidden test. Their bugs:
+
+- reading standard input
+- writing the example's answers whatever the input
+- taking every edge both ways, or every edge turned round
+- counting edges and ignoring the weights
+- keeping only the first, or only the last, of parallel edges
+- dropping edges of weight 0
+- answering 0 for an unreachable target
+- starting from the source's neighbours, so s = t gets a cycle's weight or -1
+- adding the weights as floats
+- taking 10^9, or 2^31 - 1, as infinity
+- fixing a node's distance when it is first reached
+- stopping at the first target found and answering the rest from what is known so far
+- keeping the answers by target alone
+- reading the first line as N, Q, M
+- writing the answers grouped by source, or dropping the last, or writing Q first
+- giving up after 10,000 nodes
+- relaxing every edge in input order at most 100 rounds
+- a breadth-first search that sums the weights along the first path it finds
+
+## The public examples
+
+The dev phase runs 4 public examples:
+
+- your example as written, with an LF after its last line: 15 and -1 (1 second)
+- the 24 hand-made edge graphs with their ids in order, 93 nodes and 43 queries (1 second)
+- a single node with no edge and the query "0 0": 0 (1 second)
+- a practice test made like the mixed hidden test: 13,003 nodes, 27,207 edges, 10,000 queries from 3 sources (1.6 seconds); time an entry on it before the final
+
+None of the public examples is a hidden test: the hidden test of small graphs holds the edge graphs with their ids shuffled.
+
+## Dev grades
+
+A dev grade on production runs from your submission's receipt to its result. It runs your program twice over the 4 public examples, each run in a sandbox of its own. A sandbox takes about 2 seconds to start when few entries are being graded, and 8 to 11 seconds at full load (up to 20 at the 90th percentile). Your program's own time is up to 4.6 seconds a run (the examples one after another, each under its time cap), and about 10 seconds more are spent besides. No dev grade of this bounty has been timed yet.
